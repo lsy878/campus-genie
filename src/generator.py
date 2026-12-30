@@ -1,13 +1,17 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
-from src.retriever import retrieve
+from src.upload_utils import retrieve_with_upload
 
 load_dotenv()
 import streamlit as st
 
-if "DEEPSEEK_API_KEY" in st.secrets:
-    os.environ["DEEPSEEK_API_KEY"] = st.secrets["DEEPSEEK_API_KEY"]
+try:
+    if "DEEPSEEK_API_KEY" in st.secrets:
+        os.environ["DEEPSEEK_API_KEY"] = st.secrets["DEEPSEEK_API_KEY"]
+except Exception:
+    pass
+
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 if not DEEPSEEK_API_KEY:
     raise RuntimeError("未找到 DEEPSEEK_API_KEY，请检查项目根目录 .env 文件")
@@ -43,7 +47,7 @@ def _build_prompt(question: str, chunks: list[dict]) -> str:
 
 
 def generate_answer(question: str, top_k: int = 5) -> str:
-    chunks = retrieve(question, top_k=top_k)
+    chunks = retrieve_with_upload(question, top_k=top_k)
 
     if len(chunks) == 1 and chunks[0].get("source") == "fallback":
         return chunks[0].get("text", "未检索到相关资料，请尝试换个问法。")

@@ -7,7 +7,10 @@ from sentence_transformers import SentenceTransformer
 DATA_DIR = "data"
 VECTOR_DIR = "vector_store"
 COLLECTION_NAME = "campus_genie"
-MODEL_NAME = "BAAI/bge-small-zh-v1.5""
+
+LOCAL_MODEL = r"D:\缓存\modelscope\models\models\BAAI--bge-small-zh-v1.5\snapshots\master"
+MODEL_NAME = LOCAL_MODEL if os.path.exists(LOCAL_MODEL) else "BAAI/bge-small-zh-v1.5"
+
 
 def load_txt_files(data_dir):
     docs = []
@@ -57,16 +60,13 @@ def split_gongxuan(text):
     """公选课文档专用切分：一门课一条 + 速查汇总"""
     chunks = []
 
-    # 先按 "数字. 课程名（类别）" 抓取每门课
     pattern = re.compile(r"^\d+\.\s+(.+?)（(.+?)）\s*\n(.*?)(?=^\d+\.\s+|\Z)", re.M | re.S)
     for m in pattern.finditer(text):
         course, category, body = m.groups()
         teachers = re.findall(r"教师[一二三]?：([^\n]+)", body)
         summaries = re.findall(r"总结：([^\n]+)", body)
 
-        # 如果该课程有多个教师，按教师拆分
         if len(teachers) > 1:
-            # 简单按"教师一/教师二"块切
             teacher_blocks = re.split(r"\n(?=教师[一二三]?：|\d+\.\d+\s*教师)", body)
             for tb in teacher_blocks:
                 tm = re.search(r"教师[一二三]?：([^\n]+)", tb)
@@ -80,7 +80,6 @@ def split_gongxuan(text):
             s = summaries[0].strip() if summaries else "原文未写总结"
             chunks.append(f"【公选课】{course}（{category}）教师：{t}；总结：{s}")
 
-    # 速查汇总
     quick = re.search(r"附：按首字母速查.*?\n(.*?)(?=\n合计|\Z)", text, re.S)
     if quick:
         chunks.append("【公选课速查】" + re.sub(r"\s+", " ", quick.group(1)).strip())
@@ -143,7 +142,6 @@ def build_vector_store():
         for chunk in split_by_structure(doc["text"], doc["source"]):
             all_chunks.append({"source": doc["source"], "text": chunk})
 
-    # 全局去重（忽略空白差异）
     seen = set()
     deduped = []
     for c in all_chunks:
