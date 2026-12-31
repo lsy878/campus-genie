@@ -106,7 +106,6 @@ def retrieve(query: str, top_k: int = 5, score_threshold: float = DEFAULT_SCORE_
             if major in expanded_query and major in d:
                 score += 0.1
 
-        # 公选课 / 通识选修课 / 艺术类加权
         if any(k in query for k in ["公选", "艺术类", "通识选修"]):
             if "通识选修课" in d or "艺术类" in d or "公选课" in d:
                 score += 0.15
@@ -125,6 +124,16 @@ def retrieve(query: str, top_k: int = 5, score_threshold: float = DEFAULT_SCORE_
         })
 
     candidates.sort(key=lambda x: x["score"], reverse=True)
+
+    # 对公选/通识选修/艺术类问题，强制优先返回含通识选修课或艺术类的片段
+    if any(k in query for k in ["公选", "通识选修", "艺术类"]):
+        priority = [
+            c for c in candidates
+            if ("通识选修课" in c["text"] or "艺术类" in c["text"])
+        ]
+        if priority:
+            return priority[:top_k]
+
     top = candidates[:top_k]
 
     if not top or top[0]["score"] < score_threshold:
@@ -135,3 +144,21 @@ def retrieve(query: str, top_k: int = 5, score_threshold: float = DEFAULT_SCORE_
         }]
 
     return top
+
+
+if __name__ == "__main__":
+    test_queries = [
+        "公选课有什么要求",
+        "公选课艺术类要修多少学分",
+        "通识选修课有什么要求",
+        "创新班毕业需要多少学分",
+        "计创附加条件有哪些",
+        "书法鉴赏怎么样",
+        "选课什么时候开始",
+    ]
+    for q in test_queries:
+        print(f"\n==== 问题：{q} ====")
+        res = retrieve(q, top_k=5)
+        for i, r in enumerate(res, 1):
+            print(f"[{i}] 来源={r['source']} 分数={r['score']}")
+            print(r["text"][:220].replace("\n", " "))

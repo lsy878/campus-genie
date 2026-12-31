@@ -18,7 +18,7 @@ st.caption("基于 RAG 的校园教务智能问答助手")
 
 # ===== 初始化会话数据 =====
 if "conversations" not in st.session_state:
-    st.session_state.conversations = []  # [{"question": str, "answer": str}]
+    st.session_state.conversations = []
 
 if "active_index" not in st.session_state:
     st.session_state.active_index = None
@@ -86,11 +86,10 @@ with st.sidebar:
 if st.session_state.active_index is not None and 0 <= st.session_state.active_index < len(st.session_state.conversations):
     conv = st.session_state.conversations[st.session_state.active_index]
 
-    # 用户气泡靠右
     st.markdown(
         f"""
         <div style="display:flex; justify-content:flex-end; margin:8px 0;">
-            <div style="background:#DCF8C6; padding:10px 14px; border-radius:14px; max-width:75%; text-align:left;">
+            <div style="background:#DCF8C6; color:#111; padding:10px 14px; border-radius:14px; max-width:75%; text-align:left;">
                 {conv["question"]}
             </div>
         </div>
@@ -98,11 +97,10 @@ if st.session_state.active_index is not None and 0 <= st.session_state.active_in
         unsafe_allow_html=True,
     )
 
-    # 助手气泡靠左
     st.markdown(
         f"""
         <div style="display:flex; justify-content:flex-start; margin:8px 0;">
-            <div style="background:#F1F3F5; padding:10px 14px; border-radius:14px; max-width:75%; text-align:left;">
+            <div style="background:#F1F3F5; color:#111; padding:10px 14px; border-radius:14px; max-width:75%; text-align:left;">
                 {conv["answer"]}
             </div>
         </div>
@@ -116,11 +114,10 @@ placeholder = (
 )
 
 if prompt := st.chat_input(placeholder):
-    # 立即显示用户气泡
     st.markdown(
         f"""
         <div style="display:flex; justify-content:flex-end; margin:8px 0;">
-            <div style="background:#DCF8C6; padding:10px 14px; border-radius:14px; max-width:75%; text-align:left;">
+            <div style="background:#DCF8C6; color:#111; padding:10px 14px; border-radius:14px; max-width:75%; text-align:left;">
                 {prompt}
             </div>
         </div>
@@ -131,11 +128,10 @@ if prompt := st.chat_input(placeholder):
     with st.spinner("正在检索资料并生成回答……"):
         answer = generate_answer(prompt)
 
-    # 立即显示助手气泡
     st.markdown(
         f"""
         <div style="display:flex; justify-content:flex-start; margin:8px 0;">
-            <div style="background:#F1F3F5; padding:10px 14px; border-radius:14px; max-width:75%; text-align:left;">
+            <div style="background:#F1F3F5; color:#111; padding:10px 14px; border-radius:14px; max-width:75%; text-align:left;">
                 {answer}
             </div>
         </div>
@@ -143,6 +139,5 @@ if prompt := st.chat_input(placeholder):
         unsafe_allow_html=True,
     )
 
-    # 存入历史，设为当前选中
     st.session_state.conversations.append({"question": prompt, "answer": answer})
     st.session_state.active_index = len(st.session_state.conversations) - 1

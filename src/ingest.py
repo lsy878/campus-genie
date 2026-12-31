@@ -8,7 +8,7 @@ DATA_DIR = "data"
 VECTOR_DIR = "vector_store"
 COLLECTION_NAME = "campus_genie"
 
-LOCAL_MODEL = r"D:\缓存\modelscope\models\models\BAAI--bge-small-zh-v1.5\snapshots\master"
+LOCAL_MODEL = r"D:\缓存\modelscope\models\BAAI--bge-small-zh-v1.5\snapshots\master"
 MODEL_NAME = LOCAL_MODEL if os.path.exists(LOCAL_MODEL) else "BAAI/bge-small-zh-v1.5"
 
 
