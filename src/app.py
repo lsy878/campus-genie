@@ -16,6 +16,12 @@ st.set_page_config(
 st.title("🎓 Campus Genie")
 st.caption("基于 RAG 的校园教务智能问答助手")
 
+
+def clean_answer(text: str) -> str:
+    """去掉回答中的 Markdown 加粗符号，避免在 HTML 气泡里直接显示星号。"""
+    return text.replace("**", "")
+
+
 # ===== 初始化会话数据 =====
 if "conversations" not in st.session_state:
     st.session_state.conversations = []
@@ -101,7 +107,7 @@ if st.session_state.active_index is not None and 0 <= st.session_state.active_in
         f"""
         <div style="display:flex; justify-content:flex-start; margin:8px 0;">
             <div style="background:#F1F3F5; color:#111; padding:10px 14px; border-radius:14px; max-width:75%; text-align:left;">
-                {conv["answer"]}
+                {clean_answer(conv["answer"])}
             </div>
         </div>
         """,
@@ -132,7 +138,7 @@ if prompt := st.chat_input(placeholder):
         f"""
         <div style="display:flex; justify-content:flex-start; margin:8px 0;">
             <div style="background:#F1F3F5; color:#111; padding:10px 14px; border-radius:14px; max-width:75%; text-align:left;">
-                {answer}
+                {clean_answer(answer)}
             </div>
         </div>
         """,
