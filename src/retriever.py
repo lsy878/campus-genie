@@ -48,6 +48,12 @@ def get_collection():
 
 def expand_query(query: str) -> str:
     expanded = query
+
+    # 公选课 / 通识选修课 要求类问题，补学分要求关键词
+    if any(k in query for k in ["公选", "通识选修"]):
+        if any(k in query for k in ["要求", "学分", "修满", "多少", "艺术类"]):
+            expanded += " 通识选修课 学分要求 4学分 64学时 艺术类 2学分 前三学年"
+
     for short, full in MAJOR_ALIAS.items():
         if short in query:
             expanded += " " + full
@@ -117,6 +123,12 @@ def retrieve(query: str, top_k: int = 5, score_threshold: float = DEFAULT_SCORE_
         if "学分" in query and "【学分结构】" in d:
             score += 0.12
 
+        # 公选课/通识选修课 要求类，强加权到学分要求片段
+        if any(k in query for k in ["公选", "通识选修"]):
+            if any(k in query for k in ["要求", "学分", "修满", "多少", "艺术类"]):
+                if "通识选修课" in d and ("4学分" in d or "64学时" in d or "艺术类" in d):
+                    score += 0.5
+
         candidates.append({
             "text": d,
             "source": m.get("source", "unknown"),
@@ -125,11 +137,12 @@ def retrieve(query: str, top_k: int = 5, score_threshold: float = DEFAULT_SCORE_
 
     candidates.sort(key=lambda x: x["score"], reverse=True)
 
-    # 对公选/通识选修/艺术类问题，强制优先返回含通识选修课或艺术类的片段
+    # 公选课/通识选修课 要求类：优先返回含学分要求或艺术类的片段
     if any(k in query for k in ["公选", "通识选修", "艺术类"]):
         priority = [
             c for c in candidates
-            if ("通识选修课" in c["text"] or "艺术类" in c["text"])
+            if ("通识选修课" in c["text"] and ("4学分" in c["text"] or "64学时" in c["text"] or "艺术类" in c["text"]))
+            or ("艺术类" in c["text"] and "学分" in c["text"])
         ]
         if priority:
             return priority[:top_k]
